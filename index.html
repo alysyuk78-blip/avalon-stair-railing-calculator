@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Калькулятор сходинкових перил</title>
+    <link rel="icon" href="data:," />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <meta name="theme-color" content="#145c63" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Перила AVALON" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">AVALON</p>
+          <h1>Калькулятор сходинкових перил</h1>
+        </div>
+        <button class="icon-button" id="printButton" type="button" title="Друк або PDF">
+          <span aria-hidden="true">⎙</span>
+          <span class="sr-only">Друк або PDF</span>
+        </button>
+      </header>
+
+      <nav class="app-tabs" aria-label="Розділи додатка">
+        <button aria-controls="calculatorTab" aria-selected="true" class="tab-button is-active" data-tab="calculatorTab" id="calculatorTabButton" role="tab" type="button">Калькулятор</button>
+        <button aria-controls="saveTab" aria-selected="false" class="tab-button" data-tab="saveTab" id="saveTabButton" role="tab" type="button">Збереження</button>
+        <button aria-controls="instructionTab" aria-selected="false" class="tab-button" data-tab="instructionTab" id="instructionTabButton" role="tab" type="button">Інструкція з користування</button>
+      </nav>
+
+      <section aria-labelledby="calculatorTabButton" class="tab-panel" id="calculatorTab" role="tabpanel">
+        <section class="workspace" aria-label="Розрахунок сходинкових перил">
+          <form class="panel input-panel" id="calculatorForm">
+            <div class="section-title">
+              <h2>Дані маршу</h2>
+              <button class="text-button" id="resetButton" type="button">Скинути</button>
+            </div>
+
+            <div class="mode-switch" role="radiogroup" aria-label="Варіант розрахунку">
+              <label>
+                <input checked name="calculationMode" type="radio" value="uniform" />
+                <span>Варіант 1</span>
+              </label>
+              <label>
+                <input name="calculationMode" type="radio" value="individual" />
+                <span>Варіант 2</span>
+              </label>
+            </div>
+
+            <div class="field-grid">
+              <label>
+                <span>Кількість підйомів</span>
+                <input id="riserCount" min="1" step="1" type="number" value="12" />
+              </label>
+              <label class="uniform-only">
+                <span>Висота підйому, мм</span>
+                <input id="riserHeight" min="1" step="1" type="number" value="165" />
+              </label>
+              <label class="uniform-only">
+                <span>Глибина проступу, мм</span>
+                <input id="treadDepth" min="1" step="1" type="number" value="300" />
+              </label>
+              <label class="uniform-only">
+                <span>Кількість проступів</span>
+                <select id="treadMode">
+                  <option value="risers-minus-one">Підйоми - 1</option>
+                  <option value="risers">Дорівнює підйомам</option>
+                  <option value="custom">Вказати вручну</option>
+                </select>
+              </label>
+              <label class="custom-treads" id="customTreadsField">
+                <span>Проступів вручну</span>
+                <input id="customTreads" min="1" step="1" type="number" value="11" />
+              </label>
+            </div>
+
+            <div class="individual-section" id="individualSection">
+              <div class="section-title compact">
+                <h2>Кожна сходинка</h2>
+                <button class="text-button" id="fillStepsButton" type="button">Заповнити</button>
+              </div>
+              <div class="steps-table" id="stepRows"></div>
+            </div>
+
+            <div class="section-title compact">
+              <h2>Параметри перил</h2>
+            </div>
+            <div class="field-grid">
+              <label>
+                <span>Висота перил, мм</span>
+                <input id="railHeight" min="1" step="1" type="number" value="900" />
+              </label>
+              <label>
+                <span>Винос знизу по нахилу, мм</span>
+                <input id="lowerExtension" min="0" step="1" type="number" value="150" />
+              </label>
+              <label>
+                <span>Винос зверху по нахилу, мм</span>
+                <input id="upperExtension" min="0" step="1" type="number" value="150" />
+              </label>
+              <label>
+                <span>Запас на підрізку, мм</span>
+                <input id="cutReserve" min="0" step="1" type="number" value="40" />
+              </label>
+              <label>
+                <span>Виміряний кут маршу, °</span>
+                <input id="measuredAngle" max="89" min="1" placeholder="необов'язково" step="0.1" type="number" />
+              </label>
+            </div>
+          </form>
+
+          <section class="panel results-panel" aria-live="polite">
+            <div class="section-title">
+              <h2>Результат</h2>
+              <button class="text-button" id="copyButton" type="button">Копіювати</button>
+            </div>
+
+            <div class="result-grid">
+              <article>
+                <span>Кут нахилу розрах.</span>
+                <strong id="angleResult">0°</strong>
+              </article>
+              <article>
+                <span>Робочий кут каркасу</span>
+                <strong id="frameAngleResult">0°</strong>
+              </article>
+              <article>
+                <span>Похила довжина каркасу</span>
+                <strong id="slopeResult">0 мм</strong>
+              </article>
+              <article>
+                <span>Загальна довжина перила</span>
+                <strong id="railResult">0 мм</strong>
+              </article>
+              <article>
+                <span>Довжина з запасом</span>
+                <strong id="cutResult">0 мм</strong>
+              </article>
+              <article>
+                <span>Кут до вертикалі</span>
+                <strong id="verticalCutResult">0°</strong>
+              </article>
+            </div>
+
+            <div class="details-list" id="detailsList"></div>
+            <p class="status" id="statusMessage"></p>
+          </section>
+        </section>
+
+        <section class="panel drawing-panel">
+          <div class="section-title">
+            <h2>Схема</h2>
+            <span id="scaleLabel">Масштаб авто</span>
+          </div>
+          <div class="drawing-wrap">
+            <svg id="stairSvg" viewBox="0 0 900 420" role="img" aria-label="Схема сходового маршу та лінії перил"></svg>
+          </div>
+        </section>
+      </section>
+
+      <section aria-labelledby="saveTabButton" class="tab-panel is-hidden" id="saveTab" role="tabpanel">
+        <div class="panel save-panel standalone-save-panel">
+          <div class="section-title">
+            <h2>Збереження</h2>
+          </div>
+          <div class="field-grid">
+            <label>
+              <span>Об'єкт</span>
+              <input id="projectName" placeholder="назва або адреса" type="text" />
+            </label>
+            <label>
+              <span>Замовник</span>
+              <input id="customerName" placeholder="ПІБ або компанія" type="text" />
+            </label>
+            <label>
+              <span>Під'їзд</span>
+              <input id="entranceName" placeholder="наприклад: 1 або А" type="text" />
+            </label>
+            <label>
+              <span>Сходинковий марш №</span>
+              <input id="flightName" min="1" placeholder="наприклад: 1" step="1" type="number" value="1" />
+            </label>
+            <label>
+              <span>Геолокація</span>
+              <input id="geoLocation" placeholder="натисніть кнопку або внесіть вручну" type="text" />
+            </label>
+            <div class="button-row">
+              <button class="text-button" id="geoButton" type="button">Геолокація</button>
+              <button class="text-button primary-action" id="saveButton" type="button">Зберегти</button>
+            </div>
+          </div>
+          <div class="photo-tools">
+            <input accept="image/*" capture="environment" class="sr-only" id="photoInput" type="file" />
+            <div class="button-row">
+              <button class="text-button" id="photoButton" type="button">Зробити фото</button>
+              <button class="text-button danger-action" id="clearPhotoButton" type="button">Очистити фото</button>
+            </div>
+            <div class="photo-preview is-hidden" id="photoPreview"></div>
+          </div>
+          <p class="status" id="saveStatusMessage"></p>
+          <div class="button-row export-row">
+            <button class="text-button" id="exportJsonButton" type="button">Експорт JSON</button>
+            <button class="text-button" id="exportCsvButton" type="button">Експорт CSV</button>
+            <button class="text-button danger-action" id="clearSavedButton" type="button">Очистити</button>
+          </div>
+          <div class="saved-list" id="savedList"></div>
+        </div>
+      </section>
+
+      <section aria-labelledby="instructionTabButton" class="tab-panel is-hidden" id="instructionTab" role="tabpanel">
+        <div class="panel instruction-panel">
+          <div class="section-title">
+            <h2>Інструкція з користування</h2>
+          </div>
+
+          <div class="instruction-grid">
+            <article>
+              <h3>1. Оберіть варіант</h3>
+              <p><strong>Варіант 1</strong> використовуйте, коли всі сходинки однакові.</p>
+              <p><strong>Варіант 2</strong> використовуйте, коли висота або глибина сходинок відрізняється.</p>
+            </article>
+            <article>
+              <h3>2. Внесіть розміри</h3>
+              <p>Висота підйому — вертикальний розмір між двома рівнями сходинок.</p>
+              <p>Глибина проступу — горизонтальний розмір від носика до носика або по фактичній опорній лінії.</p>
+            </article>
+            <article>
+              <h3>3. Для Варіанту 2</h3>
+              <p>Вкажіть кількість підйомів. Таблиця створить потрібну кількість рядків.</p>
+              <p>Для кожного рядка внесіть окрему висоту і глибину. Остання глибина може бути 0, якщо після останнього підйому немає проступу.</p>
+            </article>
+            <article>
+              <h3>4. Виміряний кут маршу</h3>
+              <p>Покладіть рівну планку на зуби сходинок і прикладіть кутомір до планки.</p>
+              <p>Внесіть цей кут у поле “Виміряний кут маршу”. Він стане робочим кутом каркасу.</p>
+            </article>
+            <article>
+              <h3>5. Що брати в роботу</h3>
+              <p><strong>Робочий кут каркасу</strong> — кут нахилу верхньої лінії перила.</p>
+              <p><strong>Кут до вертикалі</strong> — кут для підрізу вертикальних елементів відносно стійки.</p>
+            </article>
+            <article>
+              <h3>6. Перевірка перед виготовленням</h3>
+              <p>Звірте загальну висоту, горизонтальну проєкцію і довжину з запасом.</p>
+              <p>Якщо кут сильно відрізняється від фактичного виміру, використовуйте виміряний кут.</p>
+            </article>
+            <article>
+              <h3>7. Збереження та експорт</h3>
+              <p>Заповніть об'єкт, замовника, під'їзд і номер сходинкового маршу.</p>
+              <p>Натисніть “Зберегти”, потім експортуйте всі записи у JSON або CSV.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script src="./app.js"></script>
+  </body>
+</html>
